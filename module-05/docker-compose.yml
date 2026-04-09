@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  # Our FastAPI App
+  api:
+    build: 
+      context: ../app
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - USER_NAME=ComposeUser
+      - APP_ENVIRONMENT=Production
+      - DB_HOST=redis
+    depends_on:
+      - redis
+    networks:
+      - my-network
+    restart: always
+
+  # Redis Cache (example of a second service)
+  redis:
+    image: redis:alpine
+    networks:
+      - my-network
+    restart: unless-stopped
+
+networks:
+  my-network:
+    driver: bridge
